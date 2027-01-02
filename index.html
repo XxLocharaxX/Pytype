@@ -10,7 +10,7 @@
     --sub-bg: #2c2e31;
     --main: #e2b714;
     --caret: #e2b714;
-    --sub: #646669;
+    --sub: #82868d;
     --text: #d1d0c5;
     --error: #ca4754;
     --error-extra: #7e2a33;
@@ -69,10 +69,12 @@
     opacity: 1;
   }
 
-  body.font-compact .words-container { font-size: 1.32rem !important; }
-  body.font-compact .typing-stage.kb-open .words-container { font-size: 1.18rem !important; }
-  body.font-large .words-container { font-size: 1.92rem !important; }
-  body.font-large .typing-stage.kb-open .words-container { font-size: 1.62rem !important; }
+  body.font-compact .words-container { font-size: clamp(1.36rem, 1.75vw, 1.56rem) !important; }
+  body.font-compact .typing-stage.kb-open .words-container { font-size: clamp(1.26rem, 1.55vw, 1.44rem) !important; }
+  body.font-large .words-container { font-size: clamp(1.88rem, 2.65vw, 2.28rem) !important; }
+  body.font-large .typing-stage.kb-open .words-container { font-size: clamp(1.72rem, 2.3vw, 2.04rem) !important; }
+  body.font-large .typing-wrapper { max-height: 222px; }
+  body.font-large .typing-stage.kb-open .typing-wrapper { max-height: 204px; }
 
   body.hands-off #hand-both {
     display: none !important;
@@ -191,6 +193,127 @@
     font-weight: 600;
   }
 
+  /* Сворачиваемые группы режимов и времени с плавной анимацией и удобным хитбоксом */
+  .collapsible-group {
+    flex-wrap: nowrap;
+    gap: 0;
+    border-radius: 7px;
+    padding: 1px 4px;
+    transition: background var(--transition), gap 0.2s ease;
+  }
+
+  .collapsible-group.expanded {
+    gap: 2px;
+  }
+
+  .collapsible-group:not(.expanded) {
+    cursor: pointer;
+    padding: 2px 6px 2px 4px;
+  }
+
+  .collapsible-group:not(.expanded):hover {
+    background: rgba(209, 208, 197, 0.08);
+  }
+
+  .collapsible-group:not(.expanded):hover .ctrl-chevron {
+    color: var(--text);
+  }
+
+  .collapsible-group .ctrl-btn {
+    max-width: 96px;
+    opacity: 1;
+    transform: translateX(0);
+    overflow: hidden;
+    transition:
+      max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      padding 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease,
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      color var(--transition),
+      background var(--transition);
+  }
+
+  .collapsible-group:not(.expanded) .ctrl-btn:not(.active) {
+    max-width: 0;
+    padding: 0;
+    margin: 0;
+    border-width: 0;
+    font-size: 0;
+    opacity: 0;
+    transform: translateX(-6px);
+    pointer-events: none;
+  }
+
+  .collapsible-group:not(.expanded) .ctrl-btn.active {
+    padding: 4px 4px 4px 6px;
+  }
+
+  .ctrl-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--sub);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color var(--transition), background var(--transition);
+  }
+
+  .ctrl-chevron:hover {
+    color: var(--text);
+    background: rgba(209, 208, 197, 0.08);
+  }
+
+  .collapsible-group.expanded .ctrl-chevron {
+    transform: rotate(90deg);
+    color: var(--main);
+  }
+
+  .len-custom-input {
+    width: 0;
+    padding: 0;
+    margin: 0;
+    border: 0 solid transparent;
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+    transition: width 0.2s ease, padding 0.2s ease, opacity 0.18s ease, border-color 0.18s ease;
+  }
+
+  .len-custom-input.visible {
+    width: 56px;
+    padding: 2px 5px;
+    margin-left: 2px;
+    border: 1px solid rgba(226, 183, 20, 0.48);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .len-custom-input:focus {
+    outline: none;
+    border-color: var(--main);
+  }
+
+  @media (min-width: 761px) {
+    #trainerControlsBar {
+      flex-wrap: nowrap;
+    }
+  }
+
   /* Центральная рабочая область */
   main {
     flex: 1;
@@ -241,12 +364,12 @@
   }
 
   .prev-stats-caption {
-    font-size: 0.68rem;
-    font-weight: 400;
+    font-size: 0.7rem;
+    font-weight: 500;
     color: var(--sub);
     letter-spacing: 0.05em;
     line-height: 1;
-    opacity: 0.82;
+    opacity: 0.94;
     user-select: none;
   }
 
@@ -340,13 +463,14 @@
   }
 
   .quick-share-btn {
-    background: transparent;
-    color: var(--sub);
-    border: 1px solid rgba(100, 102, 105, 0.32);
+    background: rgba(209, 208, 197, 0.06);
+    color: #b5b8be;
+    border: 1px solid rgba(146, 150, 158, 0.38);
     border-radius: 6px;
-    padding: 3px 9px;
+    padding: 3px 10px;
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
+    font-weight: 500;
     line-height: 1.3;
     cursor: pointer;
     transition: color var(--transition), border-color var(--transition), background var(--transition);
@@ -354,9 +478,9 @@
   }
 
   .quick-share-btn:hover {
-    color: var(--text);
-    border-color: rgba(226, 183, 20, 0.52);
-    background: rgba(226, 183, 20, 0.08);
+    color: var(--main);
+    border-color: rgba(226, 183, 20, 0.65);
+    background: rgba(226, 183, 20, 0.12);
   }
 
   .quick-share-btn.copied {
@@ -470,13 +594,14 @@
     display: none;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 14px;
     background: var(--sub-bg);
-    border-radius: 8px;
-    padding: 8px 14px;
-    margin-bottom: 10px;
+    border: 1px solid rgba(100, 102, 105, 0.24);
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
     font-size: 0.84rem;
-    line-height: 1.35;
+    line-height: 1.4;
   }
 
   .learn-hint-bar.visible {
@@ -494,22 +619,36 @@
   .lh-code {
     color: var(--main);
     font-weight: 700;
+    font-size: 0.88rem;
     white-space: nowrap;
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: rgba(226, 183, 20, 0.12);
+    border: 1px solid rgba(226, 183, 20, 0.30);
   }
 
   .lh-sep {
-    color: var(--sub);
+    color: rgba(100, 102, 105, 0.75);
   }
 
   .lh-desc {
     color: var(--text);
+    font-size: 0.85rem;
   }
 
   .lh-meta {
-    color: var(--sub);
-    font-size: 0.76rem;
+    color: #b7bac0;
+    font-size: 0.78rem;
     white-space: nowrap;
     flex-shrink: 0;
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(100, 102, 105, 0.22);
+  }
+
+  .lh-meta:empty {
+    display: none;
   }
 
   .lh-meta strong {
@@ -521,7 +660,7 @@
     position: relative;
     width: 100%;
     min-height: 145px;
-    max-height: 185px;
+    max-height: 196px;
     overflow: hidden;
     cursor: text;
     border-radius: var(--radius);
@@ -529,8 +668,8 @@
   }
 
   .typing-stage.kb-open .typing-wrapper {
-    min-height: 108px;
-    max-height: 142px;
+    min-height: 124px;
+    max-height: 182px;
   }
 
   .words-container {
@@ -538,15 +677,15 @@
     display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
-    font-size: 1.6rem;
-    line-height: 1.62;
+    font-size: clamp(1.58rem, 2.25vw, 1.94rem);
+    line-height: 1.58;
     letter-spacing: 0.015em;
     transition: transform 0.14s ease-out;
   }
 
   .typing-stage.kb-open .words-container {
-    font-size: 1.48rem;
-    line-height: 1.55;
+    font-size: clamp(1.46rem, 2.0vw, 1.78rem);
+    line-height: 1.52;
   }
 
   .word {
@@ -565,7 +704,7 @@
 
   .char {
     position: relative;
-    color: var(--sub);
+    color: #969aa2;
     white-space: pre;
     transition: color 0.06s linear;
   }
@@ -737,8 +876,8 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: 0;
-    opacity: 0.85;
+    z-index: 1;
+    opacity: 0.96;
     transition: opacity 0.55s ease;
   }
 
@@ -977,6 +1116,31 @@
 
   .vkb-wrap.has-error #hand-both .st4 {
     fill: #ca4754 !important;
+  }
+
+  .vkb-wrist-fade {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 54px;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      rgba(50, 52, 55, 0) 0%,
+      rgba(50, 52, 55, 0.72) 56%,
+      #323437 100%
+    );
+  }
+
+  .vkb-wrap.hands-loaded .vkb-wrist-fade {
+    display: block;
+  }
+
+  body.hands-off .vkb-wrist-fade {
+    display: none;
   }
 
   /* Перенос строки и 4-пробельный отступ для 2-строчных блоков Python */
@@ -1523,8 +1687,8 @@
 
   @media (max-width: 760px) {
     .app { padding: 16px 14px; }
-    .words-container { font-size: 1.28rem; }
-    .typing-stage.kb-open .words-container { font-size: 1.18rem; }
+    .words-container { font-size: 1.42rem; }
+    .typing-stage.kb-open .words-container { font-size: 1.32rem; }
     .stats-row { font-size: 1.12rem; }
     .modal-card { padding: 18px 16px; }
     .sessions-table { font-size: 0.74rem; }
@@ -1536,8 +1700,12 @@
     .app { padding: 12px 24px 10px; }
     header { margin-bottom: 10px; }
     .stats-row { margin-bottom: 6px; min-height: 30px; font-size: 1.2rem; }
-    .words-container { font-size: 1.38rem; max-height: 112px; }
-    .typing-stage.kb-open .words-container { font-size: 1.24rem; max-height: 98px; }
+    .typing-wrapper { max-height: 162px; }
+    .typing-stage.kb-open .typing-wrapper { max-height: 148px; }
+    body.font-large .typing-wrapper { max-height: 196px; }
+    body.font-large .typing-stage.kb-open .typing-wrapper { max-height: 182px; }
+    .words-container { font-size: clamp(1.48rem, 2.0vw, 1.72rem); }
+    .typing-stage.kb-open .words-container { font-size: clamp(1.36rem, 1.85vw, 1.58rem); }
     .learn-hint-bar { margin-bottom: 6px; padding: 6px 10px; }
     .vkb-wrap { max-width: 760px; margin-top: 6px; }
     .finger-hint { margin-top: 6px; }
@@ -1547,8 +1715,12 @@
   @media (max-height: 650px) {
     .app { padding: 8px 18px 8px; }
     header { margin-bottom: 6px; }
+    .typing-wrapper,
+    .typing-stage.kb-open .typing-wrapper { max-height: 124px; }
+    body.font-large .typing-wrapper,
+    body.font-large .typing-stage.kb-open .typing-wrapper { max-height: 156px; }
     .words-container,
-    .typing-stage.kb-open .words-container { font-size: 1.14rem; max-height: 84px; line-height: 1.75; }
+    .typing-stage.kb-open .words-container { font-size: 1.32rem; line-height: 1.62; }
     .vkb-wrap { max-width: 650px; margin-top: 4px; }
     footer { display: none; }
   }
@@ -1597,11 +1769,46 @@
     width: 100%;
     display: none;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     background: var(--sub-bg);
+    border: 1px solid rgba(130, 134, 141, 0.18);
     border-radius: var(--radius);
-    padding: 10px 14px;
-    margin-bottom: 10px;
+    padding: 8px 13px;
+    margin-bottom: 8px;
+  }
+
+  .mastery-panel.grid-collapsed .mastery-grid,
+  .mastery-panel.grid-collapsed .mastery-legend {
+    display: none;
+  }
+
+  .mastery-grid-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: rgba(0, 0, 0, 0.18);
+    border: 1px solid rgba(130, 134, 141, 0.3);
+    border-radius: 5px;
+    color: var(--sub);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    cursor: pointer;
+    transition: color var(--transition), border-color var(--transition), background var(--transition);
+  }
+
+  .mastery-grid-toggle:hover {
+    color: var(--text);
+    border-color: rgba(226, 183, 20, 0.5);
+  }
+
+  .mastery-grid-toggle .mgt-arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+
+  .mastery-panel.grid-collapsed .mastery-grid-toggle .mgt-arrow {
+    transform: rotate(-90deg);
   }
 
   .mastery-panel.visible {
@@ -1634,6 +1841,11 @@
     border: 1px solid rgba(226, 183, 20, 0.45);
     color: var(--main);
     font-weight: 600;
+  }
+
+  .target-key-label {
+    display: inline-flex;
+    align-items: center;
   }
 
   .target-key-char {
@@ -1690,14 +1902,14 @@
   .mastery-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 14px;
+    gap: 5px 12px;
     align-items: flex-start;
   }
 
   .mk-group {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
     min-width: 0;
   }
 
@@ -2005,26 +2217,62 @@
     .mastery-grid { gap: 2px; }
     .mk-cell { width: 19px; height: 19px; font-size: 0.68rem; }
     .learn-hint-bar, .task-prompt-bar { margin-bottom: 5px; padding: 6px 10px; }
-    .words-container { font-size: 1.28rem; max-height: 94px; }
-    .typing-stage.kb-open .words-container { font-size: 1.18rem; max-height: 82px; }
+    .typing-wrapper { max-height: 142px; }
+    .typing-stage.kb-open .typing-wrapper { max-height: 130px; }
+    body.font-large .typing-wrapper { max-height: 176px; }
+    body.font-large .typing-stage.kb-open .typing-wrapper { max-height: 162px; }
+    .words-container { font-size: 1.46rem; }
+    .typing-stage.kb-open .words-container { font-size: 1.34rem; }
     .vkb-wrap { max-width: 620px; margin-top: 4px; }
     footer { padding-top: 4px; }
   }
 
-  /* v4: переключатель формата (печатать / допиши / по памяти), задачи, вызов, хуки, продвинутые настройки */
+  /* v4: переключатель формата (печатать / допиши / по памяти) и чистая панель тем методов Python */
+  #learnMethodsCountGroup {
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  #learnMethodsCountGroup > .ctrl-btn {
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+  }
+  #learnMethodsCountGroup > .ctrl-btn:hover {
+    background: rgba(209, 208, 197, 0.06);
+  }
+  #learnMethodsCountGroup > .ctrl-btn.active {
+    background: rgba(226, 183, 20, 0.12);
+    color: var(--main);
+  }
+  #openCustomMethodsBtn {
+    border: 1px dashed rgba(100, 102, 105, 0.45);
+    color: var(--sub);
+    padding: 3px 8px;
+    margin-left: 2px;
+  }
+  #openCustomMethodsBtn:hover {
+    border-color: rgba(226, 183, 20, 0.55);
+    color: var(--main);
+  }
   .method-format-seg {
     display: inline-flex;
     align-items: center;
-    background: rgba(0, 0, 0, 0.22);
+    background: rgba(0, 0, 0, 0.26);
     border: 1px solid rgba(100, 102, 105, 0.28);
-    border-radius: 7px;
+    border-radius: 8px;
     padding: 2px;
     gap: 2px;
-    margin-left: 6px;
+    margin-left: 8px;
   }
   .method-format-seg .ctrl-btn {
-    padding: 3px 8px;
+    padding: 3px 9px;
     font-size: 0.78rem;
+    border-radius: 6px;
+  }
+  .method-format-seg .ctrl-btn.active {
+    background: rgba(226, 183, 20, 0.16);
+    color: var(--main);
   }
   .fill-ctx {
     color: rgba(209, 208, 197, 0.44);
@@ -2152,40 +2400,43 @@
     flex-wrap: wrap;
   }
   .tw-dot {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    border: 1px solid rgba(100, 102, 105, 0.36);
-    background: transparent;
-    color: var(--sub);
+    border: 1px solid rgba(130, 134, 141, 0.42);
+    background: rgba(0, 0, 0, 0.14);
+    color: #a4a8b0;
     font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 500;
+    font-size: 0.82rem;
+    font-weight: 600;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     position: relative;
-    transition: color var(--transition), border-color var(--transition), background var(--transition), opacity var(--transition);
+    transition: color var(--transition), border-color var(--transition), background var(--transition), box-shadow var(--transition), opacity var(--transition);
   }
   .tw-dot:hover {
     color: var(--text);
-    border-color: rgba(226, 183, 20, 0.55);
+    border-color: rgba(226, 183, 20, 0.65);
+    background: rgba(226, 183, 20, 0.08);
   }
   .tw-dot.active {
-    color: var(--main);
-    border-color: var(--main);
-    background: rgba(226, 183, 20, 0.14);
+    color: #ffe37a;
+    border: 2px solid var(--main);
+    background: rgba(226, 183, 20, 0.22);
+    box-shadow: 0 0 0 2px rgba(226, 183, 20, 0.16);
     font-weight: 700;
   }
   .tw-dot.solved {
-    color: #98c379;
-    border-color: rgba(152, 195, 121, 0.6);
-    background: rgba(152, 195, 121, 0.12);
+    color: #a9d988;
+    border-color: rgba(152, 195, 121, 0.85);
+    background: rgba(152, 195, 121, 0.22);
+    font-weight: 700;
   }
   .tw-dot.solved.active {
-    border-color: var(--main);
-    box-shadow: 0 0 0 1px rgba(226, 183, 20, 0.45);
+    border: 2px solid var(--main);
+    box-shadow: 0 0 0 2px rgba(226, 183, 20, 0.28);
   }
   .tw-dot.solved::after {
     content: '';
@@ -3065,13 +3316,14 @@
       <svg class="winter-snow-cap bar-snow-cap" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true">
         <path d="M2 10 C14 2, 34 2, 48 6 C62 10, 78 1, 96 4 C108 6, 115 9, 118 11 C104 12, 86 10, 66 11 C42 12, 18 11, 2 10 Z" fill="rgba(226, 239, 252, 0.82)"/>
       </svg>
-      <div class="ctrl-group" id="modeGroup">
-        <button class="ctrl-btn active" data-mode="py" type="button">py</button>
-        <button class="ctrl-btn" data-mode="en" type="button">en</button>
+      <div class="ctrl-group collapsible-group" id="modeGroup" data-i18n-title="title.modePicker" data-i18n-aria="title.modePicker" title="режим печати" aria-label="режим печати">
+        <button class="ctrl-btn" data-mode="py" type="button">py</button>
+        <button class="ctrl-btn active" data-mode="en" type="button">en</button>
         <button class="ctrl-btn" data-mode="ru" type="button">ru</button>
         <button class="ctrl-btn" data-mode="sym" type="button">sym</button>
         <button class="ctrl-btn" data-mode="num" type="button">num</button>
         <button class="ctrl-btn" data-mode="custom" type="button">custom</button>
+        <button class="ctrl-chevron" id="modeChevron" type="button" aria-expanded="false" aria-label="Выбрать режим" data-i18n-aria="aria.expandMode">▸</button>
       </div>
 
       <div class="ctrl-sep" id="subSep"></div>
@@ -3106,10 +3358,14 @@
       <div class="ctrl-sep" id="lenSep"></div>
 
       <!-- Длина сессии -->
-      <div class="ctrl-group" id="lengthGroup">
+      <div class="ctrl-group collapsible-group" id="lengthGroup" data-i18n-title="title.lenPicker" data-i18n-aria="title.lenPicker" title="время раунда" aria-label="время раунда">
         <button class="ctrl-btn active" data-len="15" type="button">15</button>
         <button class="ctrl-btn" data-len="30" type="button">30</button>
         <button class="ctrl-btn" data-len="60" type="button">60</button>
+        <button class="ctrl-btn" data-len="120" type="button">120</button>
+        <button class="ctrl-btn" data-len="custom" id="customLenBtn" type="button" data-i18n="ui.customLen">своё</button>
+        <input class="len-custom-input" id="customLenInput" type="number" min="5" max="600" step="5" value="45" aria-label="Своя длительность (5–600)" data-i18n-aria="aria.customLen" />
+        <button class="ctrl-chevron" id="lengthChevron" type="button" aria-expanded="false" aria-label="Выбрать длительность" data-i18n-aria="aria.expandLen">▸</button>
       </div>
     </div>
 
@@ -3226,12 +3482,13 @@
       <div class="mastery-panel" id="masteryPanel">
         <div class="mastery-top">
           <div class="mastery-target-wrap">
-            <span class="target-key-badge"><span data-i18n="auto.target">Целевая</span>:<span class="target-key-char" id="masteryTargetChar">E</span></span>
+            <span class="target-key-badge"><span class="target-key-label"><span data-i18n="auto.target">Целевая</span>:</span><span class="target-key-char" id="masteryTargetChar">E</span></span>
             <span class="mastery-streak" id="masteryStreakText">до «I»: 0/2 · открыто 5/59</span>
             <button class="stuck-skip-link" id="stuckSkipBtn" type="button" data-i18n="auto.stuckSkip">застрял? пропустить</button>
           </div>
           <div class="mastery-metrics">
-            <span><span data-i18n="auto.goal">Цель</span>: <strong class="goal-val" id="autoGoalVal">100 cpm · 93%+</strong></span>
+            <span data-i18n-title="auto.goalHint" title="быстрее цели → порог точности ниже (до 80% при 500 cpm)" style="cursor: help;"><span data-i18n="auto.goal">Цель</span>: <strong class="goal-val" id="autoGoalVal">100 cpm · 93%+</strong></span>
+            <button class="mastery-grid-toggle" id="masteryGridToggle" type="button" aria-expanded="true"><span data-i18n="auto.gridBtn">сетка</span> <span class="mgt-arrow" aria-hidden="true">▾</span></button>
           </div>
         </div>
         <div class="mastery-grid" id="masteryGrid"></div>
@@ -3305,6 +3562,7 @@
       <!-- Визуальная клавиатура + реалистичные контуры рук (inline SVG) -->
       <div class="vkb-wrap" id="vkbWrap" aria-hidden="true">
         <svg class="vkb-svg" id="vkbSvg" viewBox="-22 0 980 374" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="vkb-wrist-fade" aria-hidden="true"></div>
       </div>
     </div>
   </main>
@@ -3529,6 +3787,14 @@
               </div>
               <input class="speed-custom-input" id="setTargetSpeedInput" type="number" min="40" max="600" step="10" value="100" aria-label="Цель скорости в CPM" data-i18n-aria="aria.targetSpeed" />
             </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <span data-i18n="settings.autoGoal">авто-цель</span>
+              <span class="setting-sub" data-i18n="settings.autoGoalSub">адаптивно подстраивать цель под темп (выкл — строго ваша цель)</span>
+            </div>
+            <div class="setting-control"><button class="switch-btn" id="setAutoGoalBtn" type="button">выкл</button></div>
           </div>
 
           <div class="setting-row">
@@ -4494,7 +4760,11 @@
   const ALLOWED_PY_LEVELS = ['1', '2', '3', '4', 'mix'];
   const ALLOWED_SYM_SUBS = ['pairs', 'expr'];
   const ALLOWED_NUM_SUBS = ['digits', 'code'];
-  const ALLOWED_LENGTHS = [15, 30, 60];
+  const ALLOWED_LENGTHS = [15, 30, 60, 120];
+  function clampSessionLength(val) {
+    const n = Math.round(Number(val));
+    return Number.isFinite(n) && n >= 5 && n <= 600 ? n : 15;
+  }
   const ALLOWED_LEARN_MODES = ['auto', 'keys', 'methods', 'digits'];
   const ALLOWED_SPEED_UNITS = ['cpm', 'wpm', 'cps'];
   const ALLOWED_UI_LANGS = ['ru', 'en'];
@@ -4525,7 +4795,7 @@
     soundEnabled: false,
     speedUnit: 'cpm', // по умолчанию CPM
     appSection: 'trainer',
-    mode: 'py',
+    mode: 'en',
     pyLevel: 'mix',
     symSub: 'pairs',
     numSub: 'digits',
@@ -4552,6 +4822,7 @@
     pythonWordsOnly: true,
     uiLang: 'ru',
     targetSpeed: 100,
+    autoGoal: false,
     noBackspace: false,
     spaceToFinish: false,
     focusMode: true,
@@ -4666,8 +4937,8 @@
   function sanitizeStore(raw) {
     const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
     const customText = typeof src.customText === 'string' ? src.customText.slice(0, 4000) : '';
-    let mode = ALLOWED_MODES.includes(src.mode) ? src.mode : 'py';
-    if (mode === 'custom' && !customText.trim()) mode = 'py';
+    let mode = ALLOWED_MODES.includes(src.mode) ? src.mode : 'en';
+    if (mode === 'custom' && !customText.trim()) mode = 'en';
     const lenNum = Number(src.length);
     const rawMCount = String(src.learnMethodsCount || 'base');
     let learnMethodsCount = ALLOWED_METHOD_COUNTS.includes(rawMCount) && rawMCount !== 'fill' ? rawMCount : 'base';
@@ -4698,7 +4969,7 @@
       pyLevel: ALLOWED_PY_LEVELS.includes(String(src.pyLevel)) ? String(src.pyLevel) : 'mix',
       symSub: ALLOWED_SYM_SUBS.includes(src.symSub) ? src.symSub : 'pairs',
       numSub: ALLOWED_NUM_SUBS.includes(src.numSub) ? src.numSub : 'digits',
-      length: ALLOWED_LENGTHS.includes(lenNum) ? lenNum : 15,
+      length: Number.isFinite(lenNum) && lenNum >= 5 && lenNum <= 600 ? Math.round(lenNum) : 15,
       customText,
       customShuffle: Boolean(src.customShuffle),
       customMethodsText: typeof src.customMethodsText === 'string' ? src.customMethodsText.slice(0, 6000) : '',
@@ -4720,6 +4991,7 @@
       pythonWordsOnly: typeof src.pythonWordsOnly === 'boolean' ? src.pythonWordsOnly : true,
       uiLang: ALLOWED_UI_LANGS.includes(src.uiLang) ? src.uiLang : 'ru',
       targetSpeed: Math.max(40, Math.min(600, Number.isFinite(Number(src.targetSpeed)) ? Number(src.targetSpeed) : 100)),
+      autoGoal: Boolean(src.autoGoal),
       noBackspace: Boolean(src.noBackspace),
       spaceToFinish: Boolean(src.spaceToFinish),
       focusMode: typeof src.focusMode === 'boolean' ? src.focusMode : true,
@@ -4817,6 +5089,7 @@
     pythonWordsOnly: initialStats.pythonWordsOnly,
     uiLang: initialStats.uiLang,
     targetSpeed: initialStats.targetSpeed,
+    autoGoal: initialStats.autoGoal,
     noBackspace: initialStats.noBackspace,
     spaceToFinish: initialStats.spaceToFinish,
     focusMode: initialStats.focusMode,
@@ -4873,6 +5146,7 @@
 
     trainerControlsBar: document.getElementById('trainerControlsBar'),
     modeGroup: document.getElementById('modeGroup'),
+    modeChevron: document.getElementById('modeChevron'),
     pyLevelGroup: document.getElementById('pyLevelGroup'),
     symSubGroup: document.getElementById('symSubGroup'),
     numSubGroup: document.getElementById('numSubGroup'),
@@ -4882,6 +5156,9 @@
     subSep: document.getElementById('subSep'),
     lenSep: document.getElementById('lenSep'),
     lengthGroup: document.getElementById('lengthGroup'),
+    lengthChevron: document.getElementById('lengthChevron'),
+    customLenBtn: document.getElementById('customLenBtn'),
+    customLenInput: document.getElementById('customLenInput'),
 
     learnControlsBar: document.getElementById('learnControlsBar'),
     learnModeGroup: document.getElementById('learnModeGroup'),
@@ -4953,6 +5230,7 @@
     stuckSkipBtn: document.getElementById('stuckSkipBtn'),
     autoGoalVal: document.getElementById('autoGoalVal'),
     masteryGrid: document.getElementById('masteryGrid'),
+    masteryGridToggle: document.getElementById('masteryGridToggle'),
     bestBadgeVal: document.getElementById('bestBadgeVal'),
     bestBadgeUnit: document.getElementById('bestBadgeUnit'),
 
@@ -5221,6 +5499,7 @@
       });
 
       vkb.handLoaded = true;
+      els.vkbWrap.classList.add('hands-loaded');
       updateHandOverlay(vkb.lastHintInfo);
     } catch (e) {
       // Тихий фоллбэк: в изолированном превью или без ./hand.svg клавиатура работает без ошибок
@@ -5869,8 +6148,9 @@
     let typingPaused = false;
 
     const BIN_W = 4;
-    const MAX_DRIFT = 14;
+    const MAX_DRIFT = 22;
     let heightMap = new Float32Array(0);
+    let driftSeeded = false;
     let cachedGrad = null;
     let cachedGradMaxH = -1;
     let cachedGradH = -1;
@@ -5890,29 +6170,37 @@
           next[i] = heightMap[lo] * (1 - frac) + heightMap[hi] * frac;
         }
       }
+      if (!driftSeeded && state.snowAccumulate) {
+        for (let i = 0; i < bins; i++) {
+          const t = i / Math.max(1, bins - 1);
+          next[i] = 2.6 + Math.sin(t * Math.PI * 5) * 0.9 + Math.cos(t * Math.PI * 11) * 0.45;
+        }
+        driftSeeded = true;
+      }
       heightMap = next;
       cachedGrad = null;
     }
 
     function clearSnow() {
+      driftSeeded = true;
       if (heightMap.length > 0) heightMap.fill(0);
     }
 
     function depositSnow(x, r) {
       if (!state.snowAccumulate || heightMap.length === 0) return;
       const center = Math.max(0, Math.min(heightMap.length - 1, Math.round(x / BIN_W)));
-      const amount = r * 0.42;
-      const spread = 3;
+      const amount = r * 1.15;
+      const spread = 5;
       for (let d = -spread; d <= spread; d++) {
         const idx = center + d;
         if (idx < 0 || idx >= heightMap.length) continue;
-        const weight = Math.exp(-(d * d) / 4.5);
+        const weight = Math.exp(-(d * d) / 8.5);
         heightMap[idx] = Math.min(MAX_DRIFT, heightMap[idx] + amount * weight);
       }
-      const from = Math.max(1, center - 4);
-      const to = Math.min(heightMap.length - 2, center + 4);
+      const from = Math.max(1, center - 6);
+      const to = Math.min(heightMap.length - 2, center + 6);
       for (let i = from; i <= to; i++) {
-        heightMap[i] = heightMap[i] * 0.72 + (heightMap[i - 1] + heightMap[i + 1]) * 0.14;
+        heightMap[i] = heightMap[i] * 0.68 + (heightMap[i - 1] + heightMap[i + 1]) * 0.16;
       }
     }
 
@@ -5922,13 +6210,13 @@
       for (let i = 0; i < heightMap.length; i++) {
         if (heightMap[i] > maxH) maxH = heightMap[i];
       }
-      if (maxH < 0.6) return;
+      if (maxH < 0.4) return;
 
       const roundedMax = Math.round(maxH);
       if (!cachedGrad || cachedGradMaxH !== roundedMax || cachedGradH !== height) {
-        cachedGrad = ctx.createLinearGradient(0, height - Math.max(12, roundedMax), 0, height);
-        cachedGrad.addColorStop(0, 'rgba(226, 239, 252, 0.22)');
-        cachedGrad.addColorStop(1, 'rgba(182, 210, 236, 0.12)');
+        cachedGrad = ctx.createLinearGradient(0, height - Math.max(14, roundedMax), 0, height);
+        cachedGrad.addColorStop(0, 'rgba(232, 242, 252, 0.56)');
+        cachedGrad.addColorStop(1, 'rgba(196, 218, 240, 0.34)');
         cachedGradMaxH = roundedMax;
         cachedGradH = height;
       }
@@ -5956,8 +6244,8 @@
         ctx.quadraticCurveTo(i * BIN_W, height - heightMap[i], xc, yc);
       }
       ctx.lineTo(last * BIN_W, height - heightMap[last]);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
+      ctx.lineWidth = 1.2;
       ctx.stroke();
     }
 
@@ -5971,12 +6259,14 @@
       cachedGrad = null;
       initHeightMap(width);
 
-      const targetCount = Math.max(22, Math.min(48, Math.floor((width * height) / 32000)));
+      const targetCount = Math.max(48, Math.min(96, Math.floor((width * height) / 17000)));
       if (flakes.length === 0) {
         for (let i = 0; i < targetCount; i++) {
           flakes.push(createFlake(true));
         }
       } else {
+        while (flakes.length < targetCount) flakes.push(createFlake(true));
+        if (flakes.length > targetCount) flakes.length = targetCount;
         for (let i = 0; i < flakes.length; i++) {
           if (flakes[i].x > width) flakes[i].x = Math.random() * width;
         }
@@ -5984,17 +6274,17 @@
     }
 
     function createFlake(randomY = false) {
-      const isGold = Math.random() < 0.18;
+      const isGold = Math.random() < 0.14;
       return {
         x: Math.random() * (width || window.innerWidth),
         y: randomY ? Math.random() * (height || window.innerHeight) : -8,
-        r: 1.1 + Math.random() * 1.9,
-        vy: 0.28 + Math.random() * 0.46,
-        vx: (Math.random() - 0.5) * 0.22,
+        r: 1.5 + Math.random() * 2.3,
+        vy: 0.9 + Math.random() * 1.15,
+        vx: (Math.random() - 0.5) * 0.34,
         phase: Math.random() * Math.PI * 2,
-        sway: 0.14 + Math.random() * 0.28,
-        alpha: isGold ? (0.16 + Math.random() * 0.18) : (0.14 + Math.random() * 0.24),
-        color: isGold ? '226, 183, 20' : '216, 232, 246'
+        sway: 0.22 + Math.random() * 0.38,
+        alpha: isGold ? (0.34 + Math.random() * 0.28) : (0.42 + Math.random() * 0.34),
+        color: isGold ? '226, 183, 20' : '232, 242, 252'
       };
     }
 
@@ -6149,6 +6439,7 @@
       'auto.prev': 'Прошлое',
       'auto.best': 'Рекорд',
       'auto.goal': 'Цель',
+      'auto.goalHint': 'быстрее цели → порог точности ниже (до 80% при 500 cpm)',
       'auto.keyTrain': 'Тренировать «{ch}»',
       'auto.keyCurrent': 'Текущая цель: «{ch}»',
       'auto.keyUnlockNext': 'Открыть и тренировать «{ch}»',
@@ -6202,6 +6493,8 @@
       'settings.unit': 'единица скорости',
       'settings.targetSpeed': 'цель скорости (cpm)',
       'settings.targetSpeedSub': 'порог открытия новых клавиш в авто-курсе (точность 93%+)',
+      'settings.autoGoal': 'авто-цель',
+      'settings.autoGoalSub': 'адаптивно подстраивать цель под темп (выкл — строго ваша цель)',
       'settings.fontSize': 'размер шрифта',
       'settings.fontCompact': 'компактный',
       'settings.fontNormal': 'обычный',
@@ -6258,6 +6551,7 @@
       'ui.fill': 'допиши',
       'ui.peek': 'подсказка (Ctrl+Space)',
       'ui.customAdd': '+ свои',
+      'ui.customLen': 'своё',
       'ui.customShort': 'свои',
       'ui.pairs': 'пары',
       'ui.expr': 'выражения',
@@ -6281,8 +6575,11 @@
       'hook.challengeBtn': 'бросить вызов другу',
       'quick.duel': 'вызов',
       'quick.copy': 'копия',
-      'title.quickDuel': 'Скопировать ссылку-вызов на последний раунд',
-      'title.quickCopy': 'Скопировать последний результат',
+      'title.quickDuel': 'скопировать ссылку-вызов на этот же текст',
+      'title.quickCopy': 'скопировать результат',
+      'title.modePicker': 'режим печати',
+      'title.lenPicker': 'время раунда',
+      'auto.gridBtn': 'сетка',
       'duel.copied': 'Ссылка на вызов скопирована',
       'duel.banner': 'вызов: {cpm} {unit} · {acc}% (те же слова)',
       'duel.clear': 'снять вызов',
@@ -6300,6 +6597,9 @@
       'aria.tasksBar': 'Темы задач Python',
       'aria.methodFormat': 'Формат тренировки',
       'aria.targetSpeed': 'Цель скорости в CPM',
+      'aria.expandMode': 'Выбрать режим',
+      'aria.expandLen': 'Выбрать длительность',
+      'aria.customLen': 'Своя длительность (5–600)',
       'aria.close': 'Закрыть',
       'title.customMethods': 'Свои команды Python',
       'title.peek': 'Показать ответ на 1.5 сек (Ctrl+Space)',
@@ -6392,6 +6692,7 @@
       'auto.prev': 'Prev',
       'auto.best': 'Best',
       'auto.goal': 'Goal',
+      'auto.goalHint': 'faster than goal → lower accuracy threshold (down to 80% at 500 cpm)',
       'auto.keyTrain': 'Practice "{ch}"',
       'auto.keyCurrent': 'Current target: "{ch}"',
       'auto.keyUnlockNext': 'Unlock and practice "{ch}"',
@@ -6445,6 +6746,8 @@
       'settings.unit': 'speed unit',
       'settings.targetSpeed': 'target speed (cpm)',
       'settings.targetSpeedSub': 'threshold to unlock new keys in adaptive course (93%+ accuracy)',
+      'settings.autoGoal': 'auto-goal',
+      'settings.autoGoalSub': 'adaptively adjust target speed to your pace (off — strictly fixed)',
       'settings.fontSize': 'font size',
       'settings.fontCompact': 'compact',
       'settings.fontNormal': 'normal',
@@ -6501,6 +6804,7 @@
       'ui.fill': 'fill-in',
       'ui.peek': 'hint (Ctrl+Space)',
       'ui.customAdd': '+ custom',
+      'ui.customLen': 'custom',
       'ui.customShort': 'custom',
       'ui.pairs': 'pairs',
       'ui.expr': 'expressions',
@@ -6524,8 +6828,11 @@
       'hook.challengeBtn': 'challenge a friend',
       'quick.duel': 'duel',
       'quick.copy': 'copy',
-      'title.quickDuel': 'Copy challenge link for your last round',
-      'title.quickCopy': 'Copy your last result',
+      'title.quickDuel': 'copy challenge link for this exact text',
+      'title.quickCopy': 'copy result',
+      'title.modePicker': 'typing mode',
+      'title.lenPicker': 'round length',
+      'auto.gridBtn': 'grid',
       'duel.copied': 'Challenge link copied',
       'duel.banner': 'duel: {cpm} {unit} · {acc}% (same words)',
       'duel.clear': 'clear challenge',
@@ -6543,6 +6850,9 @@
       'aria.tasksBar': 'Python task topics',
       'aria.methodFormat': 'Practice format',
       'aria.targetSpeed': 'Target speed in CPM',
+      'aria.expandMode': 'Choose mode',
+      'aria.expandLen': 'Choose length',
+      'aria.customLen': 'Custom length (5–600)',
       'aria.close': 'Close',
       'title.customMethods': 'Custom Python commands',
       'title.peek': 'Show answer for 1.5s (Ctrl+Space)',
@@ -6664,6 +6974,7 @@
     }
     syncToggleButtonsUI();
     syncMethodsAllButtonLabel();
+    if (typeof syncLengthControlsUI === 'function') syncLengthControlsUI();
     updateDuelBanner();
     updateTaskPromptBar();
     if (typeof autoCourse !== 'undefined' && autoCourse.render) autoCourse.render();
@@ -6683,7 +6994,7 @@
      8C. МОДУЛЬ АДАПТИВНОГО АВТО-КУРСА (Mastery Grid + целевая клавиша)
      ========================================================= */
   const autoCourse = (() => {
-    const PY_AUTO_BANK = dedupe('to at the eat tea hot hat ate toe oat heat hate that oath tote hoot teeth tooth theta heath it hi hit tie tithe in on no an one ten net int not ton tin ion tan ant hen hint note tone then than thin neat tent none into onto neon anon intent nation notion tenant innate is as so set sit sat sin son sea see has his its she this site seat sent nest test east stat hash host shot shoe shine stone state sense asset tests notes sheet hosts stats noise toast or are art rat tar ear era her ran str rest rate near here tree iter sort star rare rain iron rent tear hear hair root rose store start ratio train enter short shirt share north other there their three error assert reset parse heart earth inner outer do id add and end ord dir did had hid red rod sad date data node done read head hide hand hard sand send seed side said edit dash idea order stand stdin thread sorted nested header render reader sender indent stderr all len let del old lot led lid line list else late last less load lead tail tall tell till tool slot salt sale real role hall hill hold hello local label alert still total solid delta title literal install listen silent letter dollar linear us out run nut hut sun use true null rule turn unit user sure suit hour auto dual loud until suite route round result return status stdout unused turtle manual author reduce radius source studio row low now new win how who way two own raw saw law web word work wait walk wall warn warm week well west what when wide wild will wind wire wise with write while window width world whole wrong min max sum map mod msg main mine mode more most move make mark mask math mean meet menu meta mile mind miss must name item items time from form term trim norm room home some same come game frame match memory method module matrix margin member number random format import remove stream system schema summer get tag log arg big dig dog gap gas egg age ago go grid grow gate gear goal good gold glad gray flag page edge args long ring sing song sign high huge graph group green guard debug global length string target toggle widget engine config design signal any try key keys day may pay say yes yet you why sky fly dry eye boy toy byte type copy body city easy only play stay step sync year your yield entry empty array query reply retry proxy style apply ready study story syntax python verify pretty binary salary for def if of off far fat few fig fit fix fog fun fast fact fail fair fall farm feel feet file fill film find fine fire firm fish five flat flip flow fold font food foot fork four free full func elif self safe half leaf left life lift soft shift first float floor field final focus force fresh front filter frozen buffer offset prefix suffix default feature chr col cnt cat car cut cup can cap code char core case call cast card care cart cash cell cent chat chip clip club coat coin cold cook cool cost check class clean clear click clock close cloud color count cover crash cream cross crowd cache catch chain chair chart cheap chest chief child claim climb coach coast cycle client column commit common cookie corner course create credit cursor custom decode encode escape except object packet public record script search second secret select server socket static strict struct switch vector pop pow pos put pad pan par pat pea pen per pet pie pig pin pit pro pub pack paid pain pair pale palm park part pass past path peak pear peek peer pick pile pill pine pink pipe plan plot plug plus poem poet pole poll pond pool poor port pose post pour pray prep pull pump pure push print input split strip upper super tuple patch pause peace phase phone photo piano piece pilot pitch pixel place plain plane plant plate point pound power press price pride prime proof proud prove pulse punch pupil append export helper lookup params repeat replace report sample simple spaces speech spider spread spring square stroke strong unpack update upload abs bin bit box bus bug buy bad bag ban bar bat bay bed bee beg bet bob bow back bake bald ball band bang bank bare bark barn base bash bath beam bean bear beat beef been beer bell belt bend best beta bias bike bill bind bird bite blob blog blow blue blur boar boat boil bold bolt bomb bond bone book boom boot bore born boss both bowl bulk bull bump burn bush busy bool break bytes begin below bench berry birth black blade blame blank blast blaze bleed blend bless blind blink block blood bloom board boast bonus boost booth bound brain brake brand brave bread breed brick bride brief bring broad broke brook brown brush build built bunch burst border branch bridge bright broken bronze budget bundle button submit symbol kid kin kit keep keen kelp kept kick kill kind king kiss kite knee knew knit knob knot know beak cake cork dark deck desk disk dock duck dusk fake folk hack hawk hike hook husk jerk joke junk lack lake leak lick like link lock look luck milk mock monk neck nick perk pike pork puck punk rack rank reek rick rink risk rock rook sack sake sank seek silk sink skip sock soak suck sunk tack take talk tank task tick took trek tuck wake weak wick wink yolk crack creek drink flask frank knock plank quick shark shock skill skull slack sleek slick smoke snake sneak spark speak stack stalk stark steak stick stock stork stuck thank thick think track trick truck trunk kwargs kernel keypad keygen market pickle pocket rocket ticket worker val var vars van vat vet via vow vain vale vane vary vase vast veal veer veil vein vent verb very vest vibe vice view vile vine visa void volt vote cave cove dive dove even ever evil gave give have hive hove lava live love nave nova oval oven over pave rave rive rove save wave wove value valid valve vapor vault venue verse video vigor vinyl viral virus visit visor vista vital vivid vocal vogue voice voter vouch vowel above alive avoid carve civil curve diver drive event every fever given glove grave grove heavy hover ivory leave level lever liver lover movie naive nerve never novel olive river rover serve seven shave slave solve stove verve vertex volume vortex divide device driver invest native reveal review revise silver solver join json just jump java jail jolt juke jibe jinx jive jobs jock jots joys judo jugs jury jute ajar dojo mojo major enjoy emoji banjo judge juice juicy jumbo jumpy junta juror jigsaw jacket jargon jockey jovial joyful jungle junior adjust inject reject subject project hex fox mix six tax wax axe fax lax ox pox vex apex axle coax crux exam exec exit expo flax flex flux hoax lynx next onyx oxen taxi text axis boxes exact exalt excel exert exile exist expel extra exude exult fixed fixer index infix latex mixed mixer nexus oxide pixie relax remix sixty taxed taxes texts toxic toxin waxed waxen extend extent oxygen execute example explain express complex context hexagon maximum mixture sandbox textile quiz quit quad quay quid quip aqua eq equal equip quack quaff quail quake qualm quark quart quash quasi queen queer quell quest queue quiet quill quilt quirk quite quota quote quoth squad squat squid liquid opaque plaque quorum quartz unique squeak torque acquit banquet bouquet conquer croquet enquire equator inquire marquee masque parquet piquant require sequel sequence request quality quarter question zip zap zen zero zone zoom zest zinc zing zany zeal zebu zips zits zoos adze buzz cozy daze doze faze fizz fuzz gaze haze hazy jazz laze lazy maze ooze raze size sizzle zappy zebra zesty zippy zonal zoned zones zooms amaze azure bazar blaze booze braze craze crazy dazed dizzy dozen dozed fazed fizzy frizz froze fuzzy gazed gazer glaze graze hazed hazel jazzy lazed mazed maize oozed ozone pizza plaza prize razor seize sized sizes unzip waltz wizard freeze hazard lizard nozzle puzzle zigzag zipped zombie optimize tokenize serialize normalize vectorize'.split(' '));
+    const PY_AUTO_BANK = dedupe('to at the eat tea hot hat ate toe oat heat hate that oath tote hoot teeth tooth theta heath it hi hit tie tithe iota ai ti in on no an one ten net int not ton tin ion tan ant hen hint note tone then than thin neat tent none into onto neon anon intent nation notion tenant innate is as so set sit sat sin son sea see has his its she this site seat sent nest test east stat hash host shot shoe shine stone state sense asset tests notes sheet hosts stats noise toast or are art rat tar ear era her ran str rest rate near here tree iter sort star rare rain iron rent tear hear hair root rose store start ratio train enter short shirt share north other there their three error assert reset parse heart earth inner outer do id add and end ord dir did had hid red rod sad date data node done read head hide hand hard sand send seed side said edit dash idea order stand stdin thread sorted nested header render reader sender indent stderr all len let del old lot led lid line list else late last less load lead tail tall tell till tool slot salt sale real role hall hill hold hello local label alert still total solid delta title literal install listen silent letter dollar linear us out run nut hut sun use true null rule turn unit user sure suit hour auto dual loud until suite route round result return status stdout unused turtle manual author reduce radius source studio row low now new win how who way two own raw saw law web word work wait walk wall warn warm week well west what when wide wild will wind wire wise with write while window width world whole wrong min max sum map mod msg main mine mode more most move make mark mask math mean meet menu meta mile mind miss must name item items time from form term trim norm room home some same come game frame match memory method module matrix margin member number random format import remove stream system schema summer get tag log arg big dig dog gap gas egg age ago go grid grow gate gear goal good gold glad gray flag page edge args long ring sing song sign high huge graph group green guard debug global length string target toggle widget engine config design signal any try key keys day may pay say yes yet you why sky fly dry eye boy toy byte type copy body city easy only play stay step sync year your yield entry empty array query reply retry proxy style apply ready study story syntax python verify pretty binary salary for def if of off far fat few fig fit fix fog fun fast fact fail fair fall farm feel feet file fill film find fine fire firm fish five flat flip flow fold font food foot fork four free full func elif self safe half leaf left life lift soft shift first float floor field final focus force fresh front filter frozen buffer offset prefix suffix default feature chr col cnt cat car cut cup can cap code char core case call cast card care cart cash cell cent chat chip clip club coat coin cold cook cool cost check class clean clear click clock close cloud color count cover crash cream cross crowd cache catch chain chair chart cheap chest chief child claim climb coach coast cycle client column commit common cookie corner course create credit cursor custom decode encode escape except object packet public record script search second secret select server socket static strict struct switch vector pop pow pos put pad pan par pat pea pen per pet pie pig pin pit pro pub pack paid pain pair pale palm park part pass past path peak pear peek peer pick pile pill pine pink pipe plan plot plug plus poem poet pole poll pond pool poor port pose post pour pray prep pull pump pure push print input split strip upper super tuple patch pause peace phase phone photo piano piece pilot pitch pixel place plain plane plant plate point pound power press price pride prime proof proud prove pulse punch pupil append export helper lookup params repeat replace report sample simple spaces speech spider spread spring square stroke strong unpack update upload abs bin bit box bus bug buy bad bag ban bar bat bay bed bee beg bet bob bow back bake bald ball band bang bank bare bark barn base bash bath beam bean bear beat beef been beer bell belt bend best beta bias bike bill bind bird bite blob blog blow blue blur boar boat boil bold bolt bomb bond bone book boom boot bore born boss both bowl bulk bull bump burn bush busy bool break bytes begin below bench berry birth black blade blame blank blast blaze bleed blend bless blind blink block blood bloom board boast bonus boost booth bound brain brake brand brave bread breed brick bride brief bring broad broke brook brown brush build built bunch burst border branch bridge bright broken bronze budget bundle button submit symbol kid kin kit keep keen kelp kept kick kill kind king kiss kite knee knew knit knob knot know beak cake cork dark deck desk disk dock duck dusk fake folk hack hawk hike hook husk jerk joke junk lack lake leak lick like link lock look luck milk mock monk neck nick perk pike pork puck punk rack rank reek rick rink risk rock rook sack sake sank seek silk sink skip sock soak suck sunk tack take talk tank task tick took trek tuck wake weak wick wink yolk crack creek drink flask frank knock plank quick shark shock skill skull slack sleek slick smoke snake sneak spark speak stack stalk stark steak stick stock stork stuck thank thick think track trick truck trunk kwargs kernel keypad keygen market pickle pocket rocket ticket worker val var vars van vat vet via vow vain vale vane vary vase vast veal veer veil vein vent verb very vest vibe vice view vile vine visa void volt vote cave cove dive dove even ever evil gave give have hive hove lava live love nave nova oval oven over pave rave rive rove save wave wove value valid valve vapor vault venue verse video vigor vinyl viral virus visit visor vista vital vivid vocal vogue voice voter vouch vowel above alive avoid carve civil curve diver drive event every fever given glove grave grove heavy hover ivory leave level lever liver lover movie naive nerve never novel olive river rover serve seven shave slave solve stove verve vertex volume vortex divide device driver invest native reveal review revise silver solver join json just jump java jail jolt juke jibe jinx jive jobs jock jots joys judo jugs jury jute ajar dojo mojo major enjoy emoji banjo judge juice juicy jumbo jumpy junta juror jigsaw jacket jargon jockey jovial joyful jungle junior adjust inject reject subject project hex fox mix six tax wax axe fax lax ox pox vex apex axle coax crux exam exec exit expo flax flex flux hoax lynx next onyx oxen taxi text axis boxes exact exalt excel exert exile exist expel extra exude exult fixed fixer index infix latex mixed mixer nexus oxide pixie relax remix sixty taxed taxes texts toxic toxin waxed waxen extend extent oxygen execute example explain express complex context hexagon maximum mixture sandbox textile quiz quit quad quay quid quip aqua eq equal equip quack quaff quail quake qualm quark quart quash quasi queen queer quell quest queue quiet quill quilt quirk quite quota quote quoth squad squat squid liquid opaque plaque quorum quartz unique squeak torque acquit banquet bouquet conquer croquet enquire equator inquire marquee masque parquet piquant require sequel sequence request quality quarter question zip zap zen zero zone zoom zest zinc zing zany zeal zebu zips zits zoos adze buzz cozy daze doze faze fizz fuzz gaze haze hazy jazz laze lazy maze ooze raze size sizzle zappy zebra zesty zippy zonal zoned zones zooms amaze azure bazar booze braze craze crazy dazed dizzy dozen dozed fazed fizzy frizz froze fuzzy gazed gazer glaze graze hazed hazel jazzy lazed mazed maize oozed ozone pizza plaza prize razor seize sized sizes unzip waltz wizard freeze hazard lizard nozzle puzzle zigzag zipped zombie optimize tokenize serialize normalize vectorize values score current previous handler parser insert lambda dict lower isdigit isalpha startswith endswith enumerate isinstance average median minimum balance amount discount username password message command response timeout payload dataset predict weight degree height distance direction position velocity counter attempt session profile settings summary details history records entries pending checked enabled visible missing invalid allowed created updated deleted dead deal deep deer dial dice diet diff dime dine dirt disc dish doll dome door dose down drag draw drip drop drum dude duel dull dump dune dust duty dart dawn days deed deem defy deny dependency depth derive detail detect devote differ digest digital dilute dimple dinner direct disable discard discuss display dispose dispute doctor domain donate double doubt draft drain drama drape dread dream dress drift drill drone droop dross drown dryer durable duration during dynamic deduce defend define delete deliver demand deploy detach dialog digits docker duplex quantify quantity quantum quartet quartered quibble quicken quickly quieted quieter quietly quintet quintuple quitter quivering quizzed quizzes quotient quipster quicksand quicksilver cortex reflex convex annex inbox outbox toolbox mailbox firefox gearbox checksum flexbox mailboxed pixelate proxybox exportable external extract extreme exclude examine exhibit exhaust expand expect expert expire expose matrixes indexed indexes indexing prefixes suffixes fixtures textures mixtures reflexes authorize customize finalize minimize maximize organize prioritize realize recognize stabilize summarize visualize analyzer equalizer organizer sanitizer visualizer horizontal verticalized zeroed zeroes buzzing journal journey justice justify adjourn adjacent adjoined injector projector rejector objective subjective conjure disjoint hijack injure majesty pajamas prejudice rejoiner trajectory version virtual visitor archive captive convert deserve develop diverse evolve involve observe prevent private provide receive recover reserve resolve reverse service survive backup hookup markup bucket bracket blanket cricket desktop keyword keynote network notebook toolkit webhook workshop workflow watch water wear weave wedge weigh weird whale wheat wheel where which whiff whip whirl whisk white whom whose widen widow wield wince winch windup winger winner winter wiper wired wiring wisdom wiser wishful witch within without witness wobble woken wolf woman women wonder wooden workload workout worldwise wormhole worry worse worst worth worthy would wound woven wrapper wreath wrench wrest wring wrinkle wrist writer writing written wrongful awake aware award dwarf forward inward onward outward toward upward reward browse frown grown known shown thrown allowance download middleware overwrite software hardware firewall'.split(' '));
 
     function getUnlocked() {
       return AUTO_CURRICULUM.slice(0, state.autoCourse.unlockedCount);
@@ -6857,13 +7168,18 @@
         roundPoolCache = { key: cacheKey, normTarget, normOther };
       }
 
-      // Автоматическая подмешка слов с недавними ошибочными символами (если не дуэль)
+      // Автоматическая подмешка слов с недавними ошибочными символами (с приоритетом целевой буквы)
       const recentErrs = !duelRng && Array.isArray(state.recentErrorChars)
         ? state.recentErrorChars.filter(ch => unlockedSet.has(ch.toLowerCase()))
         : [];
-      const errPool = recentErrs.length > 0
-        ? dedupe([...normTarget, ...normOther].filter(w => recentErrs.some(ch => w.includes(ch.toLowerCase()))))
+      const errTargetPool = recentErrs.length > 0
+        ? dedupe(normTarget.filter(w => recentErrs.some(ch => w.includes(ch.toLowerCase()))))
         : [];
+      const errPool = errTargetPool.length > 0
+        ? errTargetPool
+        : (recentErrs.length > 0
+            ? dedupe([...normTarget, ...normOther].filter(w => recentErrs.some(ch => w.includes(ch.toLowerCase()))))
+            : []);
 
       let tBag = shuffleCopy(normTarget, randFn);
       let oBag = shuffleCopy(normOther, randFn);
@@ -6887,8 +7203,9 @@
       const words = [];
       for (let i = 0; i < count; i++) {
         let token = '';
-        const useErr = errPool.length > 0 && (i % 6 === 2);
-        const useOther = isLetter(target) && normOther.length >= 3 && (i % 5 === 1 || i % 5 === 3);
+        const useErr = errPool.length > 0 && (i % 7 === 3);
+        const tinyTargetPool = isLetter(target) && normTarget.length < 9;
+        const useOther = isLetter(target) && normOther.length >= 3 && (tinyTargetPool ? (i % 3 === 2) : (i % 5 === 4));
         if (useErr) {
           token = drawFrom(eBag, errPool);
         } else if (useOther) {
@@ -6999,6 +7316,7 @@
     }
 
     function getEffectiveTargetSpeed() {
+      if (!state.autoGoal) return state.targetSpeed;
       const ac = state.autoCourse;
       const recent = (state.stats.sessions || []).filter(s => s.mode === 'learn:auto' || s.mode.startsWith('py')).slice(-7).map(s => s.cpm).sort((a, b) => a - b);
       if (recent.length >= 3) {
@@ -7036,7 +7354,9 @@
       }
       const ac = state.autoCourse;
       const effGoal = getEffectiveTargetSpeed();
-      const hitGoal = cpm >= effGoal && acc >= 93;
+      const requiredAcc = Math.max(80, Math.min(93, Math.round(93 - Math.max(0, cpm - effGoal) / 20)));
+      const highSpeedPass = (cpm >= 500 && acc >= 80) || (cpm >= 480 && acc >= 81);
+      const hitGoal = (cpm >= effGoal && acc >= requiredAcc) || highSpeedPass;
       const hitAccPass = acc >= 97 && cpm >= Math.round(effGoal * 0.8);
       let newlyUnlocked = null;
       if (hitGoal) {
@@ -8229,6 +8549,7 @@
     state.stats.pythonWordsOnly = state.pythonWordsOnly;
     state.stats.uiLang = state.uiLang;
     state.stats.targetSpeed = state.targetSpeed;
+    state.stats.autoGoal = state.autoGoal;
     state.stats.noBackspace = state.noBackspace;
     state.stats.spaceToFinish = state.spaceToFinish;
     state.stats.focusMode = state.focusMode;
@@ -10971,7 +11292,7 @@ ${t('tw.got')}: ${r.actual || t('tw.runEmptyOut')}`;
         const [m, lv] = sub.split('-');
         if (ALLOWED_MODES.includes(m)) state.mode = m;
         if (ALLOWED_PY_LEVELS.includes(lv)) state.pyLevel = lv;
-        if (ALLOWED_LENGTHS.includes(len)) state.length = len;
+        if (Number.isFinite(len) && len >= 5 && len <= 600) state.length = Math.round(len);
       } else if (sec === 'learn') {
         const [lm, mc] = sub.split('-');
         if (ALLOWED_LEARN_MODES.includes(lm)) state.learnMode = lm;
@@ -11049,6 +11370,9 @@ ${t('tw.got')}: ${r.actual || t('tw.runEmptyOut')}`;
     els.typingStage.classList.remove('hidden');
 
     syncKeyboardVisibility();
+    if (vkb.built || isKeyboardVisible()) {
+      setVisualKeyboardLayout(isCurrentWordRu() ? 'ru' : 'en', true);
+    }
     autoCourse.render();
     updateDuelBanner();
     updateQuickShareButtons();
@@ -11499,7 +11823,7 @@ ${t('tw.got')}: ${r.actual || t('tw.runEmptyOut')}`;
     setActiveButton(els.pyLevelGroup, 'data-pylevel', state.pyLevel);
     setActiveButton(els.symSubGroup, 'data-symsub', state.symSub);
     setActiveButton(els.numSubGroup, 'data-numsub', state.numSub);
-    setActiveButton(els.lengthGroup, 'data-len', state.length);
+    syncLengthControlsUI();
 
     setActiveButton(els.learnModeGroup, 'data-learnmode', state.learnMode);
     setActiveButton(els.learnKeysLangGroup, 'data-keylang', state.learnKeyLang);
@@ -11546,18 +11870,66 @@ ${t('tw.got')}: ${r.actual || t('tw.runEmptyOut')}`;
     resetSession();
   });
 
+  function setCollapsibleExpanded(groupEl, chevronEl, expanded) {
+    if (!groupEl) return;
+    groupEl.classList.toggle('expanded', Boolean(expanded));
+    if (chevronEl) chevronEl.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    if (groupEl === els.lengthGroup && !expanded && els.customLenInput) {
+      els.customLenInput.classList.remove('visible');
+    }
+  }
+
+  function collapseToolbarMenus() {
+    setCollapsibleExpanded(els.modeGroup, els.modeChevron, false);
+    setCollapsibleExpanded(els.lengthGroup, els.lengthChevron, false);
+    syncLengthControlsUI();
+  }
+
+  function syncLengthControlsUI() {
+    if (!els.lengthGroup) return;
+    const isPreset = ALLOWED_LENGTHS.includes(state.length);
+    setActiveButton(els.lengthGroup, 'data-len', isPreset ? state.length : 'custom');
+    if (els.customLenBtn) {
+      const expanded = els.lengthGroup.classList.contains('expanded');
+      els.customLenBtn.textContent = (!isPreset && !expanded) ? String(state.length) : t('ui.customLen');
+    }
+    if (els.customLenInput) {
+      els.customLenInput.value = String(state.length);
+    }
+  }
+
+  if (els.modeChevron) {
+    els.modeChevron.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !els.modeGroup.classList.contains('expanded');
+      setCollapsibleExpanded(els.lengthGroup, els.lengthChevron, false);
+      setCollapsibleExpanded(els.modeGroup, els.modeChevron, willOpen);
+      syncLengthControlsUI();
+    });
+  }
+
   els.modeGroup.addEventListener('click', (e) => {
+    const isExpanded = els.modeGroup.classList.contains('expanded');
+    if (!isExpanded) {
+      if (e.target.closest('#modeChevron')) return;
+      setCollapsibleExpanded(els.lengthGroup, els.lengthChevron, false);
+      setCollapsibleExpanded(els.modeGroup, els.modeChevron, true);
+      syncLengthControlsUI();
+      return;
+    }
     const btn = e.target.closest('.ctrl-btn');
     if (!btn) return;
     const nextMode = btn.dataset.mode;
 
     if (nextMode === 'custom' && !state.customText.trim()) {
+      collapseToolbarMenus();
       openCustomModal();
       return;
     }
 
     state.mode = nextMode;
     setActiveButton(els.modeGroup, 'data-mode', state.mode);
+    setCollapsibleExpanded(els.modeGroup, els.modeChevron, false);
     syncSubModeVisibility();
     persistSettings();
     resetSession();
@@ -11600,22 +11972,126 @@ ${t('tw.got')}: ${r.actual || t('tw.runEmptyOut')}`;
     resetSession();
   });
 
+  function applyCustomLength(rawVal, collapseAfter = false) {
+    const clamped = clampSessionLength(rawVal);
+    const changed = clamped !== state.length;
+    state.length = clamped;
+    if (collapseAfter) {
+      setCollapsibleExpanded(els.lengthGroup, els.lengthChevron, false);
+    }
+    syncLengthControlsUI();
+    persistSettings();
+    if (changed) resetSession();
+  }
+
+  if (els.lengthChevron) {
+    els.lengthChevron.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !els.lengthGroup.classList.contains('expanded');
+      setCollapsibleExpanded(els.modeGroup, els.modeChevron, false);
+      setCollapsibleExpanded(els.lengthGroup, els.lengthChevron, willOpen);
+      if (willOpen && !ALLOWED_LENGTHS.includes(state.length) && els.customLenInput) {
+        els.customLenInput.classList.add('visible');
+      }
+      syncLengthControlsUI();
+    });
+  }
+
   els.lengthGroup.addEventListener('click', (e) => {
+    const isExpanded = els.lengthGroup.classList.contains('expanded');
+    if (!isExpanded) {
+      if (e.target.closest('#lengthChevron')) return;
+      setCollapsibleExpanded(els.modeGroup, els.modeChevron, false);
+      setCollapsibleExpanded(els.lengthGroup, els.lengthChevron, true);
+      if (!ALLOWED_LENGTHS.includes(state.length) && els.customLenInput) {
+        els.customLenInput.classList.add('visible');
+      }
+      syncLengthControlsUI();
+      return;
+    }
     const btn = e.target.closest('.ctrl-btn');
     if (!btn) return;
-    state.length = Number(btn.dataset.len) || 15;
-    setActiveButton(els.lengthGroup, 'data-len', state.length);
+
+    if (btn.dataset.len === 'custom') {
+      if (els.customLenInput) {
+        els.customLenInput.classList.add('visible');
+        els.customLenInput.value = String(state.length);
+        els.customLenInput.focus();
+        els.customLenInput.select();
+      }
+      setActiveButton(els.lengthGroup, 'data-len', 'custom');
+      return;
+    }
+
+    state.length = clampSessionLength(btn.dataset.len);
+    setCollapsibleExpanded(els.lengthGroup, els.lengthChevron, false);
+    syncLengthControlsUI();
     persistSettings();
     resetSession();
   });
 
+  if (els.customLenInput) {
+    els.customLenInput.addEventListener('click', (e) => e.stopPropagation());
+    els.customLenInput.addEventListener('input', () => {
+      const n = Number(els.customLenInput.value);
+      if (Number.isFinite(n) && n >= 5 && n <= 600) {
+        state.length = Math.round(n);
+        persistSettings();
+        resetSession();
+      }
+    });
+    els.customLenInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyCustomLength(els.customLenInput.value, true);
+        els.customLenInput.blur();
+        focusInput();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        collapseToolbarMenus();
+        focusInput();
+      }
+    });
+    els.customLenInput.addEventListener('blur', () => {
+      if (els.customLenInput.classList.contains('visible')) {
+        applyCustomLength(els.customLenInput.value, false);
+      }
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const insideMode = els.modeGroup && els.modeGroup.contains(e.target);
+    const insideLen = els.lengthGroup && els.lengthGroup.contains(e.target);
+    if (!insideMode && els.modeGroup && els.modeGroup.classList.contains('expanded')) {
+      setCollapsibleExpanded(els.modeGroup, els.modeChevron, false);
+    }
+    if (!insideLen && els.lengthGroup && els.lengthGroup.classList.contains('expanded')) {
+      setCollapsibleExpanded(els.lengthGroup, els.lengthChevron, false);
+      syncLengthControlsUI();
+    }
+  });
+
   // События панели «обучение»
+  if (els.masteryGridToggle && els.masteryPanel) {
+    els.masteryGridToggle.addEventListener('click', () => {
+      const collapsed = els.masteryPanel.classList.toggle('grid-collapsed');
+      els.masteryGridToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      window.requestAnimationFrame(() => {
+        rebuildLayoutCache();
+        updateCaretAndHints();
+      });
+    });
+  }
+
   els.learnModeGroup.addEventListener('click', (e) => {
     const btn = e.target.closest('.ctrl-btn');
     if (!btn) return;
     state.learnMode = btn.dataset.learnmode;
     setActiveButton(els.learnModeGroup, 'data-learnmode', state.learnMode);
     syncSubModeVisibility();
+    if (vkb.built) {
+      setVisualKeyboardLayout(isCurrentWordRu() ? 'ru' : 'en', true);
+    }
     persistSettings();
     resetSession();
   });
@@ -11773,6 +12249,7 @@ ${t('tw.got')}: ${r.actual || t('tw.runEmptyOut')}`;
     const unitGroup = document.getElementById('setUnitGroup');
     const targetSpeedGroup = document.getElementById('setTargetSpeedGroup');
     const targetSpeedInput = document.getElementById('setTargetSpeedInput');
+    const autoGoalBtn = document.getElementById('setAutoGoalBtn');
     const fontSizeGroup = document.getElementById('setFontSizeGroup');
     const kbBtn = document.getElementById('setKbBtn');
     const handsBtn = document.getElementById('setHandsBtn');
@@ -11823,6 +12300,7 @@ ${t('tw.got')}: ${r.actual || t('tw.runEmptyOut')}`;
       if (unitGroup) setActiveButton(unitGroup, 'data-unit', state.speedUnit);
       if (targetSpeedGroup) setActiveButton(targetSpeedGroup, 'data-tspeed', state.targetSpeed);
       if (targetSpeedInput) targetSpeedInput.value = String(state.targetSpeed);
+      setSwitch(autoGoalBtn, state.autoGoal);
       if (fontSizeGroup) setActiveButton(fontSizeGroup, 'data-fsize', state.fontSize);
       if (skipCharBtn) {
         skipCharBtn.disabled = state.autoCourse.unlockedCount >= AUTO_CURRICULUM.length;
@@ -11841,8 +12319,23 @@ ${t('tw.got')}: ${r.actual || t('tw.runEmptyOut')}`;
       els.hiddenInput.blur();
     }
 
+    function commitTargetSpeedInput() {
+      if (!targetSpeedInput) return;
+      const raw = Number(targetSpeedInput.value);
+      if (!Number.isFinite(raw)) return;
+      const clamped = Math.max(40, Math.min(600, Math.round(raw)));
+      if (clamped !== state.targetSpeed) {
+        state.targetSpeed = clamped;
+        persistSettings();
+        autoCourse.render();
+      }
+      targetSpeedInput.value = String(state.targetSpeed);
+      if (targetSpeedGroup) setActiveButton(targetSpeedGroup, 'data-tspeed', state.targetSpeed);
+    }
+
     function close(refocus = true) {
       if (!modal) return;
+      commitTargetSpeedInput();
       disarmReset();
       modal.classList.remove('visible');
       if (refocus && !state.finished && !isAnyModalOpen()) focusInput();
@@ -11886,8 +12379,24 @@ ${t('tw.got')}: ${r.actual || t('tw.runEmptyOut')}`;
       autoCourse.render();
     });
 
-    if (targetSpeedInput) targetSpeedInput.addEventListener('change', () => {
-      state.targetSpeed = Math.max(40, Math.min(600, Number(targetSpeedInput.value) || 100));
+    if (targetSpeedInput) {
+      targetSpeedInput.addEventListener('input', () => {
+        const raw = Number(targetSpeedInput.value);
+        if (Number.isFinite(raw) && raw >= 40 && raw <= 600) {
+          state.targetSpeed = Math.round(raw);
+          persistSettings();
+          if (targetSpeedGroup) setActiveButton(targetSpeedGroup, 'data-tspeed', state.targetSpeed);
+          autoCourse.render();
+        }
+      });
+      targetSpeedInput.addEventListener('change', () => {
+        commitTargetSpeedInput();
+        sync();
+      });
+    }
+
+    if (autoGoalBtn) autoGoalBtn.addEventListener('click', () => {
+      state.autoGoal = !state.autoGoal;
       persistSettings();
       sync();
       autoCourse.render();
@@ -11900,7 +12409,10 @@ ${t('tw.got')}: ${r.actual || t('tw.runEmptyOut')}`;
       persistSettings();
       syncBodyVisualPrefs();
       sync();
-      window.requestAnimationFrame(updateCaretAndHints);
+      window.requestAnimationFrame(() => {
+        rebuildLayoutCache();
+        updateCaretAndHints();
+      });
     });
 
     if (kbBtn) kbBtn.addEventListener('click', () => {
@@ -11993,22 +12505,31 @@ ${t('tw.got')}: ${r.actual || t('tw.runEmptyOut')}`;
         return;
       }
       state.stats.best = {};
+      state.stats.lastByMode = {};
       state.stats.sessions = [];
       state.stats.charErrors = {};
       state.stats.completedLessons = {};
+      state.lastCompletedResult = null;
+      state.lastResult = null;
+      state.recentErrorChars = [];
+      state.lastDuelVerdict = null;
       state.autoCourse = {
         unlockedCount: 5,
         mastery: {},
         targetChar: 'e',
         cleanStreak: 0,
+        accStreak: 0,
         stuckRounds: 0
       };
       persistSettings();
       disarmReset();
       syncLearnProgressBadges();
       autoCourse.render();
+      if (state.appSection === 'tasks') tasksEngine.render();
       state.lastLiveCache = { speed: '', unit: '', acc: '', prog: '', bestVal: '', bestUnit: '' };
       updateLiveStats();
+      updateQuickShareButtons();
+      updateDuelBanner();
       sync();
       resetSession();
     });
